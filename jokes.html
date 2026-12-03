@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>ЛР №7 — Випадковий жарт (AJAX)</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #f7f1e8; padding: 40px; color: #3e2723; }
+        .card { max-width: 550px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(62,39,35,0.1); text-align: center; }
+        .joke-box { background: #efebe9; padding: 20px; border-radius: 8px; min-height: 60px; display: flex; align-items: center; justify-content: center; font-size: 16px; margin: 20px 0; border-left: 4px solid #6d4c41; }
+        button { background-color: #6d4c41; color: white; border: none; padding: 12px 24px; font-size: 15px; font-weight: bold; border-radius: 6px; cursor: pointer; }
+        button:hover { background-color: #5d4037; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>😄 Генератор випадкових жартів</h2>
+    <p>Натисніть кнопку, щоб завантажити жарт із файлу <code>jokes.txt</code> без перезавантаження сторінки:</p>
+    
+    <div id="joke-display" class="joke-box">Натисніть кнопку нижче...</div>
+    
+    <button onclick="loadRandomJoke()">Отримати випадковий жарт</button>
+</div>
+
+<script>
+function loadRandomJoke() {
+    // 1. Створюємо об'єкт XMLHttpRequest для асинхронного запиту до сервера
+    var xhttp = new XMLHttpRequest();
+
+    // 2. Вказуємо функцію, яка спрацює при зміні стану запиту
+    xhttp.onreadystatechange = function() {
+        // readyState == 4 означає, що відповідь від сервера повністю отримана
+        // status == 200 означає, що файл успішно знайдено (HTTP 200 OK)
+        if (this.readyState == 4 && this.status == 200) {
+            // Отримуємо весь текст із файлу jokes.txt
+            var allText = this.responseText;
+            
+            // Розбиваємо текст по рядках (\n) і відфільтровуємо порожні рядки
+            var jokesArray = allText.split('\n').filter(function(line) {
+                return line.trim() !== '';
+            });
+
+            // Обираємо випадковий індекс від 0 до довжини масиву
+            var randomIndex = Math.floor(Math.random() * jokesArray.length);
+
+            // Вставляємо випадковий жарт у блок на сторінці
+            document.getElementById("joke-display").innerText = jokesArray[randomIndex];
+        }
+    };
+
+    // 3. Налаштовуємо GET-запит до файлу jokes.txt (true = асинхронно)
+    // Додаємо ?t=Date.now(), щоб браузер не брав старий файл із кешу
+    xhttp.open("GET", "jokes.txt?t=" + Date.now(), true);
+    
+    // 4. Відправляємо запит
+    xhttp.send();
+}
+
+// Завантажуємо перший жарт одразу при відкритті сторінки
+window.onload = loadRandomJoke;
+</script>
+
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Бонусне завдання — Динамічна таблиця (jQuery AJAX)</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #f7f1e8; padding: 30px; color: #3e2723; }
+        .container { max-width: 850px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(62,39,35,0.1); }
+        h2 { margin-top: 0; color: #4e342e; }
+        .controls { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        button { background-color: #6d4c41; color: white; border: none; padding: 10px 16px; font-size: 14px; font-weight: 600; border-radius: 6px; cursor: pointer; }
+        button:hover { background-color: #5d4037; }
+        button.btn-refresh { background-color: #2e7d32; }
+        button.btn-refresh:hover { background-color: #1b5e20; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #d7ccc8; padding: 12px; text-align: left; }
+        th { background-color: #efebe9; color: #3e2723; }
+        tr:nth-child(even) { background-color: #faf8f6; }
+        .status { font-size: 13px; color: #6d4c41; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📋 Динамічна таблиця даних (API ВНТУ)</h2>
+    
+    <div class="controls">
+        <!-- Бонусне завдання №2: оновлення даних за кнопкою -->
+        <button id="btn-load" class="btn-refresh">🔄 Оновити дані з сервера</button>
+        
+        <!-- Бонусне завдання №3: два типи сортування -->
+        <button id="sort-name">🔤 Сортувати за іменем (name)</button>
+        <button id="sort-affiliation">🛡️ Сортувати за фракцією (affiliation)</button>
+    </div>
+
+    <div id="status-text" class="status">Завантаження даних...</div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Ім'я (name)</th>
+                <th>Фракція (affiliation)</th>
+            </tr>
+        </thead>
+        <tbody id="table-body">
+            <!-- Рядки таблиці генеруються динамічно через jQuery -->
+        </tbody>
+    </table>
+</div>
+
+<script>
+// Глобальний масив для збереження отриманих із сервера даних (щоб зручно їх сортувати)
+var heroesData = [];
+
+// Функція для малювання рядків таблиці з масиву
+function renderTable(dataArray) {
+    var tbody = $("#table-body");
+    tbody.empty(); // Очищаємо старі рядки
+
+    if (!dataArray || dataArray.length === 0) {
+        tbody.append("<tr><td colspan='3'>Дані відсутні</td></tr>");
+        return;
+    }
+
+    // Проходимо по кожному елементу масиву і додаємо рядок <tr>
+    $.each(dataArray, function(index, item) {
+        var name = item.name || "Невідомо";
+        var affiliation = item.affiliation || "Без фракції";
+        var row = "<tr>" +
+                    "<td>" + (index + 1) + "</td>" +
+                    "<td><strong>" + name + "</strong></td>" +
+                    "<td>" + affiliation + "</td>" +
+                  "</tr>";
+        tbody.append(row);
+    });
+}
+
+// Функція AJAX-запиту до API університету за допомогою jQuery
+function fetchDataFromServer() {
+    $("#status-text").text("Отримання даних із сервера...");
+
+    $.ajax({
+        url: "proxy_api.php",
+        type: "GET",
+        dataType: "json",
+        success: function(response) {
+            heroesData = response;
+            renderTable(heroesData);
+            var now = new Date().toLocaleTimeString();
+            $("#status-text").text("Дані успішно оновлено о " + now + " (записів: " + heroesData.length + ")");
+        },
+        error: function(xhr, status, error) {
+            $("#status-text").text("Помилка завантаження даних із сервера: " + error);
+        }
+    });
+}
+
+$(document).ready(function() {
+    // 1. Завантажуємо дані при відкритті сторінки
+    fetchDataFromServer();
+
+    // 2. Оновлення за натисканням кнопки
+    $("#btn-load").on("click", function() {
+        fetchDataFromServer();
+    });
+
+    // 3. Сортування за параметром "name"
+    $("#sort-name").on("click", function() {
+        heroesData.sort(function(a, b) {
+            return (a.name || "").localeCompare(b.name || "");
+        });
+        renderTable(heroesData);
+        $("#status-text").text("Таблицю відсортовано за іменем (name)");
+    });
+
+    // 4. Сортування за параметром "affiliation"
+    $("#sort-affiliation").on("click", function() {
+        heroesData.sort(function(a, b) {
+            return (a.affiliation || "").localeCompare(b.affiliation || "");
+        });
+        renderTable(heroesData);
+        $("#status-text").text("Таблицю відсортовано за фракцією (affiliation)");
+    });
+});
+</script>
+
+</body>
+</html>
